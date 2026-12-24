@@ -1,0 +1,173 @@
+{
+  "segmentation": {
+    "kmeans_k_rows": [
+      [
+        2,
+        8853.8,
+        0.5991
+      ],
+      [
+        3,
+        5696.4,
+        0.5758
+      ],
+      [
+        4,
+        4458.3,
+        0.5279
+      ],
+      [
+        5,
+        3632.2,
+        0.5349
+      ],
+      [
+        6,
+        3069.5,
+        0.5135
+      ],
+      [
+        7,
+        2729.3,
+        0.4958
+      ],
+      [
+        8,
+        2628.2,
+        0.4547
+      ]
+    ],
+    "gmm_rows": [
+      [
+        2,
+        0.4156,
+        2
+      ],
+      [
+        3,
+        0.2879,
+        3
+      ],
+      [
+        4,
+        0.1054,
+        4
+      ],
+      [
+        5,
+        0.0606,
+        5
+      ],
+      [
+        2,
+        0.4156,
+        2
+      ]
+    ],
+    "best_k": 2,
+    "best_silhouette": 0.5991,
+    "gmm_best_silhouette": 0.4156,
+    "cluster_profile": [
+      [
+        "cluster 1 (High-value regulars)",
+        2680,
+        63.0,
+        11.5,
+        "5,744",
+        "90.5%"
+      ],
+      [
+        "cluster 0 (Loyal mid-value)",
+        3172,
+        315.0,
+        1.8,
+        "510",
+        "9.5%"
+      ]
+    ],
+    "customers": 5852
+  },
+  "classification": {
+    "model_rows": [
+      [
+        "LogisticRegression",
+        0.8194,
+        0.744,
+        0.7428,
+        0.744,
+        0.742,
+        20.6
+      ],
+      [
+        "RandomForest",
+        0.8316,
+        0.762,
+        0.7652,
+        0.762,
+        0.7568,
+        25.6
+      ],
+      [
+        "GBTClassifier",
+        0.8643,
+        0.7893,
+        0.7908,
+        0.7893,
+        0.7864,
+        23.7
+      ]
+    ],
+    "winner": "GBTClassifier",
+    "winner_auc": 0.8643,
+    "baseline_accuracy": 0.5645,
+    "confusion": {
+      "tn": 743,
+      "fp": 108,
+      "fn": 208,
+      "tp": 441
+    },
+    "importance": [
+      [
+        "orders_per_month",
+        0.1656
+      ],
+      [
+        "recency_days",
+        0.1619
+      ],
+      [
+        "distinct_products",
+        0.1063
+      ],
+      [
+        "tenure_days",
+        0.1044
+      ],
+      [
+        "monetary",
+        0.0908
+      ],
+      [
+        "frequency",
+        0.0801
+      ],
+      [
+        "total_items",
+        0.079
+      ],
+      [
+        "avg_line_value",
+        0.0763
+      ],
+      [
+        "avg_items_per_order",
+        0.0597
+      ]
+    ],
+    "cv_auc": 0.7727,
+    "customers": 5256,
+    "positive_rate": 0.4355,
+    "cutoff": "2011-09-10",
+    "max_date": "2011-12-09"
+  }
+}
