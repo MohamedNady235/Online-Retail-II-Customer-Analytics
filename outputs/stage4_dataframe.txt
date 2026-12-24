@@ -1,0 +1,89 @@
+STAGE 4 - SPARK DATAFRAME API
+==============================================================================
+rows = 775,543   columns = 13
+schema:
+   Invoice        string
+   StockCode      string
+   Description    string
+   Quantity       int
+   InvoiceDate    timestamp
+   Price          double
+   CustomerID     int
+   Country        string
+   Revenue        double
+   Year           int
+   Month          int
+   DayOfWeek      string
+   Hour           int
+
+select+filter+withColumn -> UK lines above GBP 500: 1,407 rows
+invoice  quantity  price  revenue   rev/unit
+-------  --------  -----  --------  --------
+581483   80995     2.08   168469.6  2.08    
+541431   74215     1.04   77183.6   1.04    
+556444   60        649.5  38970.0   649.5   
+530715   9360      1.69   15818.4   1.69    
+511465   3500      2.55   8925.0    2.55    
+
+groupBy + agg -> top 8 countries:
+country         revenue     orders  customers  avg line
+--------------  ----------  ------  ---------  --------
+United Kingdom  14,238,990  33,360  5,334      20.38   
+EIRE            583,234     528     3          38.11   
+Netherlands     549,773     216     22         110.37  
+Germany         381,885     753     107        24.22   
+France          307,916     590     93         23.69   
+Australia       167,782     89      15         94.15   
+Spain           97,767      144     38         27.46   
+Switzerland     93,330      82      22         31.65   
+
+window row_number -> best-selling product per country (top 3 countries by that product):
+country         rank  product                             revenue
+--------------  ----  ----------------------------------  -------
+United Kingdom  1     WHITE HANGING HEART T-LIGHT HOLDER  227,810
+United Kingdom  2     REGENCY CAKESTAND 3 TIER            225,862
+United Kingdom  3     PAPER CRAFT , LITTLE BIRDIE         168,470
+EIRE            1     REGENCY CAKESTAND 3 TIER            14,637 
+Germany         1     REGENCY CAKESTAND 3 TIER            13,549 
+Netherlands     1     ROUND SNACK BOXES SET OF4 WOODLAND  13,315 
+Netherlands     2     WHITE HANGING HEART T-LIGHT HOLDER  10,932 
+Netherlands     3     DOLLY GIRL LUNCH BOX                10,798 
+Germany         2     ROUND SNACK BOXES SET OF4 WOODLAND  7,637  
+
+pivot -> revenue by year x month (GBP thousands):
+year  m1   m2   m3   m4   m5   m6   m7   m8   m9   m10   m11   m12
+----  ---  ---  ---  ---  ---  ---  ---  ---  ---  ----  ----  ---
+2009  -    -    -    -    -    -    -    -    -    -     -     666
+2010  527  495  662  583  592  628  580  592  804  1008  1153  564
+2011  562  442  582  454  658  652  589  634  937  999   1136  512
+
+join -> revenue by region:
+region         revenue     customers
+-------------  ----------  ---------
+UK             14,238,990  5,334    
+Europe         1,912,766   450      
+Ireland        583,234     3        
+Rest of world  276,283     67       
+
+withColumn (when/otherwise) -> price bands:
+band     lines    revenue   
+-------  -------  ----------
+1 to 5   498,187  11,403,645
+under 1  172,669  2,185,795 
+5 to 20  103,331  3,236,195 
+20+      1,356    185,636   
+same result with a Python UDF: 775,543 rows (identical output, slower)
+
+null handling -> null Description rows in the clean table: 0 (stage 2 removed them)
+
+partitions before repartition: 1
+after coalesce(2)            : 1
+coalesce only merges partitions (no shuffle); repartition does a full shuffle
+
+logical plan of a grouped query (optimiser view):
+   Aggregate [Country#7], [Country#7, sum(Revenue#8) AS sum(Revenue)#6377]
+   +- Project [Country#7, Revenue#8]
+      +- InMemoryRelation [Invoice#0, StockCode#1, Description#2, Quantity#3, InvoiceDate#4, Price#5, CustomerID#6, Country#7, Revenue#8, Year#9, Month#10, DayOfWeek#11, Hour#12], StorageLevel(disk, memory, deserialized, 1 replicas)
+            +- *(1) ColumnarToRow
+               +- FileScan parquet [Invoice#0,StockCode#1,Description#2,Quantity#3,InvoiceDate#4,Price#5,CustomerID#6,Country#7,Revenue#8,Year#9,Month#10,DayOfWeek#11,Hour#12] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/bigdata/data/clean_parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<Invoice:string,StockCode:string,Description:string,Quantity:int,InvoiceDate:timestamp,Pric...
+   

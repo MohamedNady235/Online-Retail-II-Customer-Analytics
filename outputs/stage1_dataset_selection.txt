@@ -1,0 +1,54 @@
+STAGE 1 - DATASET SELECTION
+==============================================================================
+Dataset : Online Retail II (UCI ML Repository, id 502)
+Source  : https://archive.ics.uci.edu/dataset/502/online+retail+ii
+Content : all transactions of a UK online gift retailer, 2 years
+
+VOLUME (the course asks for 50-100 MB)
+measure                          size   
+-------------------------------  -------
+CSV on disk (what Spark reads)   93.2 MB
+Excel source as downloaded       45.6 MB
+Parquet (columnar working copy)  7.2 MB 
+Spark estimated in-memory size   93.2 MB
+
+SHAPE   rows = 1,067,371   columns = 8
+SPAN    2009-12-01 07:45:00  ->  2011-12-09 12:50:00
+ENTITIES invoices = 53,628  products = 5,305  customers = 5,942  countries = 43
+
+SCHEMA
+column       type       meaning                                                              
+-----------  ---------  ---------------------------------------------------------------------
+Invoice      string     invoice number; starts with 'C' when it is a cancellation            
+StockCode    string     product code; also holds non-product codes (POST, M, BANK CHARGES...)
+Description  string     product name                                                         
+Quantity     int        units on the line; negative on returns                               
+InvoiceDate  timestamp  date and time of the transaction                                     
+Price        double     unit price in GBP                                                    
+CustomerID   int        customer number; null for guest/unknown customers                    
+Country      string     country of the customer                                              
+
+DATA QUALITY SNAPSHOT (before cleaning)
+column       nulls    % of rows
+-----------  -------  ---------
+Invoice      0        0.00%    
+StockCode    0        0.00%    
+Description  4,382    0.41%    
+Quantity     0        0.00%    
+InvoiceDate  0        0.00%    
+Price        0        0.00%    
+CustomerID   243,007  22.77%   
+Country      0        0.00%    
+
+exact duplicate rows : 34,335  (3.22%)
+negative Quantity    : 22,950
+negative Price       : 5
+zero Price           : 6,202
+cancelled invoices   : 19,494
+
+FIRST 5 ROWS
+   ('489434', '85048', '15CM CHRISTMAS GLASS BALL 20 LIGHTS', 12, datetime.datetime(2009, 12, 1, 7, 45), 6.95, 13085, 'United Kingdom')
+   ('489434', '79323P', 'PINK CHERRY LIGHTS', 12, datetime.datetime(2009, 12, 1, 7, 45), 6.75, 13085, 'United Kingdom')
+   ('489434', '79323W', ' WHITE CHERRY LIGHTS', 12, datetime.datetime(2009, 12, 1, 7, 45), 6.75, 13085, 'United Kingdom')
+   ('489434', '22041', '"RECORD FRAME 7"" SINGLE SIZE "', 48, datetime.datetime(2009, 12, 1, 7, 45), 2.1, 13085, 'United Kingdom')
+   ('489434', '21232', 'STRAWBERRY CERAMIC TRINKET BOX', 24, datetime.datetime(2009, 12, 1, 7, 45), 1.25, 13085, 'United Kingdom')

@@ -1,0 +1,89 @@
+STAGE 6 - MACHINE LEARNING
+==============================================================================
+
+A) CUSTOMER SEGMENTATION - KMeans vs GaussianMixture on RFM
+----------------------------------------------------------------------
+customers = 5,852   features = recency, log(1+frequency), log(1+monetary)
+log is used because both frequency and monetary are heavily right-skewed;
+without it KMeans puts almost every customer in one cluster and one whale in the other.
+
+KMeans, k = 2..8 (silhouette: closer to 1 = better separated):
+k  inertia (WSSSE)  silhouette
+-  ---------------  ----------
+2  8853.8           0.5991    
+3  5696.4           0.5758    
+4  4458.3           0.5279    
+5  3632.2           0.5349    
+6  3069.5           0.5135    
+7  2729.3           0.4958    
+8  2628.2           0.4547    
+chosen k = 2 (highest silhouette = 0.5991)
+
+GaussianMixture, same data, same features:
+k  silhouette  clusters found
+-  ----------  --------------
+2  0.4156      2             
+3  0.2879      3             
+4  0.1054      4             
+5  0.0606      5             
+2  0.4156      2             
+GaussianMixture at k=2: silhouette 0.4156  vs  KMeans: 0.5991
+KMeans wins: its clusters are tighter and better separated on these three features.
+
+cluster profile on the real scale (GBP, days):
+cluster                          customers  avg recency  avg orders  avg revenue  share of revenue
+-------------------------------  ---------  -----------  ----------  -----------  ----------------
+cluster 1 (High-value regulars)  2680       63.0         11.5        5,744        90.5%           
+cluster 0 (Loyal mid-value)      3172       315.0        1.8         510          9.5%            
+
+B) REPEAT-PURCHASE PREDICTION - 3 algorithms compared
+----------------------------------------------------------------------
+data ends 2011-12-09; cutoff = 2011-09-10
+features are built ONLY from what happened on or before the cutoff,
+target = 1 if the customer bought anything after the cutoff (next 90 days).
+This is the honest setup: no future information leaks into the features.
+
+customers with history before the cutoff : 5,256
+bought again in the next 90 days          : 2,289 (43.6%)
+did not buy again                         : 2,967 (56.4%)
+
+train = 3,743   test = 1,513   (70/30 split, seed 42)
+
+Model comparison on the 30% hold-out set
+model               AUC     accuracy  precision  recall  F1      fit sec
+------------------  ------  --------  ---------  ------  ------  -------
+LogisticRegression  0.8194  0.744     0.7428     0.744   0.742   20.6   
+RandomForest        0.8316  0.762     0.7652     0.762   0.7568  25.6   
+GBTClassifier       0.8643  0.7893    0.7908     0.7893  0.7864  23.7   
+
+baseline (always predict the majority class): accuracy 0.5645, AUC 0.5
+accuracy alone is misleading here - a model that always says 'will buy again'
+scores 0.56 accuracy while ranking customers at random. AUC is the fair comparison.
+
+best model by AUC: GBTClassifier  (AUC 0.8643)
+
+confusion matrix - GBTClassifier (rows = truth, columns = prediction)
+                  pred: no repeat  pred: repeat
+----------------  ---------------  ------------
+truth: no repeat  743              108         
+truth: repeat     208              441         
+caught 441 of 649 real repeaters (68.0% recall) while flagging 108 non-repeaters by mistake.
+
+feature importance - GBTClassifier:
+feature              importance
+-------------------  ----------
+orders_per_month     0.1656    
+recency_days         0.1619    
+distinct_products    0.1063    
+tenure_days          0.1044    
+monetary             0.0908    
+frequency            0.0801    
+total_items          0.079     
+avg_line_value       0.0763    
+avg_items_per_order  0.0597    
+
+3-fold cross-validation on the winner: mean CV AUC = 0.7727, hold-out AUC of the CV model = 0.7984  (197s)
+
+==============================================================================
+RESULT: best segmentation = KMeans k=2 (silhouette 0.5991)
+RESULT: best classifier   = GBTClassifier (AUC 0.8643)

@@ -1,0 +1,111 @@
+STAGE 3 - RDD (TRANSFORMATIONS AND ACTIONS)
+==============================================================================
+partitions                : 1
+count() rows              : 775,543
+first()                   : ('489434', '79323P', 'PINK CHERRY LIGHTS', 12, datetime.datetime(2009, 12, 1, 7, 45), 6.75, 13085, 'United Kingdom', 81.0, 2009, 12, 'Tue', 7)
+take(3) - first three line items:
+   ('489434', '79323P', 'PINK CHERRY LIGHTS', 12, datetime.datetime(2009, 12, 1, 7, 45), 6.75, 13085, 'United Kingdom', 81.0, 2009, 12, 'Tue', 7)
+   ('489434', '22041', '"RECORD FRAME 7"" SINGLE SIZE "', 48, datetime.datetime(2009, 12, 1, 7, 45), 2.1, 13085, 'United Kingdom', 100.8, 2009, 12, 'Tue', 7)
+   ('489436', '22296', 'HEART IVORY TRELLIS LARGE', 12, datetime.datetime(2009, 12, 1, 9, 6), 1.65, 13078, 'United Kingdom', 19.8, 2009, 12, 'Tue', 9)
+
+map + filter  -> line items with Quantity >= 500 (take 5):
+   ('21666', 'RIDGED GLASS T-LIGHT HOLDER', 504, 'United Kingdom')
+   ('21981', 'PACK OF 12 WOODLAND TISSUES', 4320, 'United Kingdom')
+   ('21967', 'PACK OF 12 SKULL TISSUES', 5184, 'United Kingdom')
+   ('21984', 'PACK OF 12 PINK PAISLEY TISSUES', 4008, 'United Kingdom')
+   ('85014D', 'PINK/BROWN DOTS RUFFLED UMBRELLA', 576, 'United Kingdom')
+
+reduceByKey  -> top 10 countries by revenue (GBP):
+country         revenue      
+--------------  -------------
+United Kingdom  14,238,989.73
+EIRE            583,233.53   
+Netherlands     549,773.41   
+Germany         381,885.30   
+France          307,915.66   
+Australia       167,782.16   
+Spain           97,766.75    
+Switzerland     93,329.54    
+Sweden          86,045.14    
+Denmark         67,422.69    
+
+reduceByKey  -> top 10 products by units sold:
+code    product                             units  
+------  ----------------------------------  -------
+84077   WORLD WAR 2 GLIDERS ASSTD DESIGNS   105,185
+85123A  WHITE HANGING HEART T-LIGHT HOLDER  91,757 
+23843   PAPER CRAFT , LITTLE BIRDIE         80,995 
+84879   ASSORTED COLOUR BIRD ORNAMENT       78,234 
+23166   MEDIUM CERAMIC TOP STORAGE JAR      77,916 
+85099B  JUMBO BAG RED RETROSPOT             74,224 
+17003   BROCADE RING PURSE                  70,082 
+21977   PACK OF 60 PINK PAISLEY CAKE CASES  54,592 
+84991   60 TEATIME FAIRY CAKE CASES         52,828 
+21212   PACK OF 72 RETRO SPOT CAKE CASES    45,129 
+
+distinct + reduceByKey -> orders by hour of day:
+hour   orders
+-----  ------
+06:00  1     
+07:00  76    
+08:00  977   
+09:00  2,519 
+10:00  4,319 
+11:00  4,562 
+12:00  6,128 
+13:00  5,380 
+14:00  4,500 
+15:00  3,957 
+16:00  2,252 
+17:00  1,136 
+18:00  414   
+19:00  322   
+20:00  51    
+
+aggregateByKey -> highest average order value (countries with > 0 revenue):
+country                       avg order value
+----------------------------  ---------------
+('United Kingdom', '581483')  168,469.60     
+('United Kingdom', '541431')  77,183.60      
+('EIRE', '493819')            44,051.60      
+('United Kingdom', '556444')  38,970.00      
+('United Kingdom', '524181')  33,167.80      
+
+join(revenue, orders) -> 5 largest markets:
+country         revenue     orders
+--------------  ----------  ------
+United Kingdom  14,238,990  33,360
+EIRE            583,234     528   
+Netherlands     549,773     216   
+Germany         381,885     753   
+France          307,916     590   
+
+flatMap word count -> 10 most frequent words in product names:
+word       count 
+---------  ------
+HEART      57,303
+PINK       44,327
+RETROSPOT  43,688
+VINTAGE    41,647
+DESIGN     41,637
+WHITE      37,044
+METAL      34,512
+CAKE       34,451
+CHRISTMAS  32,867
+BLUE       29,295
+
+reduce(sum) revenue      : GBP 17,011,271.70
+DataFrame sum(Revenue)   : GBP 17,011,271.70  (same answer)
+
+countByKey -> 41 countries; United Kingdom = 698,703 rows (90.1% of the table)
+
+CACHE DEMO on filter(Revenue > 500), rows = 1,725
+run                    seconds
+---------------------  -------
+1st count (no cache)   3.11   
+2nd count (no cache)   3.32   
+1st count (persisted)  3.26   
+2nd count (persisted)  0.13   
+
+TRANSFORMATIONS used : map, flatMap, filter, distinct, reduceByKey, aggregateByKey, sortBy, join
+ACTIONS used         : count, first, take, takeOrdered, reduce, countByKey, collect

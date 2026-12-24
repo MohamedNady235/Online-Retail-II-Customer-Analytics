@@ -1,0 +1,103 @@
+STAGE 5 - SPARK SQL
+==============================================================================
+temporary view: retail  (same rows as the DataFrame, queryable with SQL)
+
+Q1  Business KPIs for the whole period
+--------------------------------------
+total_revenue_gbp  orders  customers  products  avg_order_value  items_per_order
+-----------------  ------  ---------  --------  ---------------  ---------------
+17011271.7         36593   5852       4616      464.88           286.6          
+
+Q2  Top 10 countries by revenue, with share of total
+----------------------------------------------------
+Country         revenue      pct_of_total  customers  orders  avg_order_value
+--------------  -----------  ------------  ---------  ------  ---------------
+United Kingdom  14238989.73  83.7          5334       33360   426.83         
+EIRE            583233.53    3.43          3          528     1104.61        
+Netherlands     549773.41    3.23          22         216     2545.25        
+Germany         381885.3     2.24          107        753     507.15         
+France          307915.66    1.81          93         590     521.89         
+Australia       167782.16    0.99          15         89      1885.19        
+Spain           97766.75     0.57          38         144     678.94         
+Switzerland     93329.54     0.55          22         82      1138.17        
+Sweden          86045.14     0.51          19         98      878.01         
+Denmark         67422.69     0.4           12         42      1605.3         
+
+Q3  Monthly revenue with month-over-month growth
+------------------------------------------------
+Year  Month  revenue     prev_month  mom_pct
+----  -----  ----------  ----------  -------
+2009  12     666155.22                      
+2010  1      527293.33   666155.22   -20.8  
+2010  2      494807.32   527293.33   -6.2   
+2010  3      662062.07   494807.32   33.8   
+2010  4      582650.13   662062.07   -12.0  
+2010  5      592092.03   582650.13   1.6    
+2010  6      627733.45   592092.03   6.0    
+2010  7      579849.76   627733.45   -7.6   
+2010  8      591630.62   579849.76   2.0    
+2010  9      803583.01   591630.62   35.8   
+2010  10     1007920.2   803583.01   25.4   
+2010  11     1153485.59  1007920.2   14.4   
+2010  12     564134.71   1153485.59  -51.1  
+2011  1      561678.36   564134.71   -0.4   
+2011  2      441609.34   561678.36   -21.4  
+2011  3      582429.85   441609.34   31.9   
+2011  4      454054.13   582429.85   -22.0  
+2011  5      658202.24   454054.13   45.0   
+2011  6      652489.97   658202.24   -0.9   
+2011  7      588915.69   652489.97   -9.7   
+2011  8      634361.13   588915.69   7.7    
+2011  9      937281.78   634361.13   47.8   
+2011  10     999446.45   937281.78   6.6    
+2011  11     1135600.25  999446.45   13.6   
+2011  12     511805.07   1135600.25  -54.9  
+
+Q4  Top 10 products by revenue
+------------------------------
+StockCode  description                         revenue    units  orders
+---------  ----------------------------------  ---------  -----  ------
+22423      REGENCY CAKESTAND 3 TIER            277656.25  24124  3317  
+85123A     WHITE HANGING HEART T-LIGHT HOLDER  247203.36  91814  4895  
+23843      PAPER CRAFT , LITTLE BIRDIE         168469.6   80995  1     
+85099B     RED RETROSPOT JUMBO BAG             167920.64  93436  3260  
+84879      ASSORTED COLOUR BIRD ORNAMENT       124351.86  78234  2652  
+47566      PARTY BUNTING                       103283.38  23460  2077  
+23166      MEDIUM CERAMIC TOP STORAGE JAR      81416.73   77916  195   
+22086      PAPER CHAIN KIT 50'S CHRISTMAS      76598.18   28380  1691  
+79321      CHILLI LIGHTS                       69084.3    14843  922   
+22386      JUMBO BAG PINK WITH WHITE SPOTS     67769.76   37338  1767  
+
+Q5  RFM segmentation of every customer
+--------------------------------------
+segment              customers  avg_recency_days  avg_orders  avg_revenue_gbp  segment_revenue_gbp
+-------------------  ---------  ----------------  ----------  ---------------  -------------------
+Champions            1576       20.0              14.8        7542.0           11885695.0         
+Loyal                1222       73.0              5.2         2106.0           2573501.0          
+At risk (was loyal)  712        358.0             5.5         2140.0           1523678.0          
+Lost                 1630       453.0             1.3         422.0            687053.0           
+Occasional           423        107.0             1.4         543.0            229660.0           
+New / promising      289        33.0              1.2         386.0            111685.0           
+
+Q6  Repeat customers: how much of the revenue is repeat business
+----------------------------------------------------------------
+customer_type   customers  revenue_gbp  avg_orders
+--------------  ---------  -----------  ----------
+repeat buyer    4234       16456438.0   8.3       
+one-time buyer  1618       554834.0     1.0       
+
+Q7  When do customers shop (orders by weekday and hour)
+-------------------------------------------------------
+DayOfWeek  orders  revenue_gbp
+---------  ------  -----------
+Thu        7693    3677469.0  
+Wed        6597    2970295.0  
+Tue        6528    3251864.0  
+Mon        5683    2701887.0  
+Fri        5322    2648937.0  
+Sun        4740    1751191.0  
+Sat        30      9628.0     
+
+Q8  Check the view is a real table object, not a file copy
+   spark.catalog.listTables() -> ['retail']
+   a temporary view lives in the session's catalog only; it disappears when Spark stops.

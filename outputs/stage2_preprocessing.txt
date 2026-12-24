@@ -1,0 +1,47 @@
+STAGE 2 - PREPROCESSING AND CLEANING
+==============================================================================
+
+Why each rule exists:
+  duplicates            the same line can be exported twice; it would double-count revenue
+  missing CustomerID    no customer to analyse or model, so it cannot join the RFM table
+  missing Description   product cannot be named in any result
+  invoices starting 'C' cancellations: the sale was reversed, the money never stayed
+  Quantity <= 0         returns and stock corrections, not sales
+  Price <= 0            free items, manual adjustments and write-offs
+  non-product StockCode POST, M, D, BANK CHARGES, AMAZONFEE, TEST... are not products
+
+CLEANING FUNNEL
+step                                             rows before  rows after  dropped  % dropped  revenue after (GBP)
+-----------------------------------------------  -----------  ----------  -------  ---------  -------------------
+raw file                                         1,067,371    1,067,371   0        0.00%      19,287,251         
+drop exact duplicate rows                        1,067,371    1,033,036   34,335   3.22%      18,855,534         
+drop rows with missing CustomerID                1,033,036    797,885     235,151  22.76%     16,289,991         
+drop rows with missing Description               797,885      797,885     0        0.00%      16,289,991         
+drop cancelled invoices (Invoice starts with C)  797,885      779,495     18,390   2.30%      17,374,804         
+drop non-positive Quantity (returns/errors)      779,495      779,495     0        0.00%      17,374,804         
+drop non-positive Price (free/error lines)       779,495      779,425     70       0.01%      17,374,804         
+keep only real product codes                     779,425      775,543     3,882    0.50%      17,011,272         
+
+Rows removed in total : 291,828 of 1,067,371 (27.34%)
+Revenue removed total : GBP 2,275,979 of 17,011,272 kept
+
+CLEAN TABLE
+rows = 775,543   revenue = GBP 17,011,271.70   orders = 36,593   customers = 5,852   products = 4,616
+average order value = GBP 464.88
+
+OUTPUT SCHEMA (data/clean_parquet)
+column       type     
+-----------  ---------
+Invoice      string   
+StockCode    string   
+Description  string   
+Quantity     int      
+InvoiceDate  timestamp
+Price        double   
+CustomerID   int      
+Country      string   
+Revenue      double   
+Year         int      
+Month        int      
+DayOfWeek    string   
+Hour         int      
